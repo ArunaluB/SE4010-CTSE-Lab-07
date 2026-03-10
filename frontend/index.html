@@ -1,0 +1,435 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SLIIT Microservices Dashboard</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #0f0c29, #302b63, #24243e);
+            color: #ffffff;
+            min-height: 100vh;
+        }
+
+        .navbar {
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(10px);
+            padding: 1rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .navbar h1 {
+            font-size: 1.5rem;
+            background: linear-gradient(90deg, #00d2ff, #3a7bd5);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .navbar .badge {
+            background: #00d2ff;
+            color: #0f0c29;
+            padding: 0.3rem 0.8rem;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: bold;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+
+        .hero {
+            text-align: center;
+            padding: 3rem 0;
+        }
+
+        .hero h2 {
+            font-size: 2.5rem;
+            margin-bottom: 1rem;
+        }
+
+        .hero p {
+            color: #a0a0c0;
+            font-size: 1.1rem;
+            max-width: 600px;
+            margin: 0 auto 2rem;
+        }
+
+        .status-bar {
+            display: flex;
+            justify-content: center;
+            gap: 2rem;
+            margin-bottom: 3rem;
+            flex-wrap: wrap;
+        }
+
+        .status-item {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 12px;
+            padding: 1.5rem 2rem;
+            text-align: center;
+            min-width: 200px;
+        }
+
+        .status-item.online .indicator {
+            background: #00ff88;
+            box-shadow: 0 0 10px #00ff88;
+        }
+
+        .status-item.offline .indicator {
+            background: #ff4444;
+            box-shadow: 0 0 10px #ff4444;
+        }
+
+        .status-item.loading .indicator {
+            background: #ffaa00;
+            box-shadow: 0 0 10px #ffaa00;
+        }
+
+        .indicator {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            display: inline-block;
+            margin-right: 8px;
+        }
+
+        .status-item h3 {
+            font-size: 1rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .status-item p {
+            color: #a0a0c0;
+            font-size: 0.85rem;
+        }
+
+        .cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .card {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 16px;
+            padding: 1.5rem;
+            transition: transform 0.2s, border-color 0.2s;
+        }
+
+        .card:hover {
+            transform: translateY(-4px);
+            border-color: #00d2ff;
+        }
+
+        .card h3 {
+            font-size: 1.2rem;
+            margin-bottom: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .card .icon {
+            font-size: 1.5rem;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        table th, table td {
+            text-align: left;
+            padding: 0.6rem 0.8rem;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+        }
+
+        table th {
+            color: #00d2ff;
+            font-size: 0.85rem;
+            text-transform: uppercase;
+        }
+
+        table td {
+            color: #d0d0e0;
+            font-size: 0.9rem;
+        }
+
+        .btn {
+            background: linear-gradient(90deg, #00d2ff, #3a7bd5);
+            color: #fff;
+            border: none;
+            padding: 0.7rem 1.5rem;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 0.95rem;
+            font-weight: 600;
+            transition: opacity 0.2s;
+        }
+
+        .btn:hover {
+            opacity: 0.85;
+        }
+
+        .btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .actions {
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+
+        .actions button {
+            margin: 0.3rem;
+        }
+
+        .response-box {
+            background: rgba(0, 0, 0, 0.3);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 12px;
+            padding: 1.5rem;
+            margin-top: 1.5rem;
+            font-family: 'Courier New', monospace;
+            font-size: 0.85rem;
+            color: #00ff88;
+            white-space: pre-wrap;
+            max-height: 300px;
+            overflow-y: auto;
+        }
+
+        .footer {
+            text-align: center;
+            padding: 2rem;
+            color: #606080;
+            font-size: 0.85rem;
+            border-top: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .tag {
+            display: inline-block;
+            padding: 0.2rem 0.6rem;
+            border-radius: 6px;
+            font-size: 0.75rem;
+            font-weight: bold;
+        }
+
+        .tag.shipped { background: rgba(0, 255, 136, 0.15); color: #00ff88; }
+        .tag.processing { background: rgba(255, 170, 0, 0.15); color: #ffaa00; }
+        .tag.admin { background: rgba(0, 210, 255, 0.15); color: #00d2ff; }
+        .tag.user { background: rgba(160, 160, 192, 0.15); color: #a0a0c0; }
+
+        #api-url-input {
+            background: rgba(255, 255, 255, 0.08);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            color: #fff;
+            padding: 0.5rem 1rem;
+            border-radius: 8px;
+            font-size: 0.9rem;
+            width: 400px;
+            margin-right: 0.5rem;
+        }
+
+        .config-bar {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            margin-bottom: 2rem;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+        }
+
+        @media (max-width: 768px) {
+            .hero h2 { font-size: 1.8rem; }
+            .cards { grid-template-columns: 1fr; }
+            #api-url-input { width: 100%; }
+        }
+    </style>
+</head>
+<body>
+    <nav class="navbar">
+        <h1>☁ SLIIT Microservices Lab</h1>
+        <span class="badge">SE4010 - Lab 07</span>
+    </nav>
+
+    <div class="container">
+        <div class="hero">
+            <h2>Azure Microservices Dashboard</h2>
+            <p>Monitor and interact with your deployed gateway service on Azure Container Apps.</p>
+        </div>
+
+        <div class="config-bar">
+            <input type="text" id="api-url-input" placeholder="Enter Gateway URL (e.g. https://gateway.xxx.eastus.azurecontainerapps.io)">
+            <button class="btn" onclick="saveApiUrl()">Set URL</button>
+        </div>
+
+        <div class="status-bar">
+            <div class="status-item loading" id="gateway-status">
+                <h3><span class="indicator"></span> Gateway Service</h3>
+                <p id="gateway-status-text">Checking...</p>
+            </div>
+            <div class="status-item loading" id="api-status">
+                <h3><span class="indicator"></span> API Endpoint</h3>
+                <p id="api-status-text">Checking...</p>
+            </div>
+            <div class="status-item online" id="frontend-status">
+                <h3><span class="indicator"></span> Frontend</h3>
+                <p>Online - Static Web App</p>
+            </div>
+        </div>
+
+        <div class="actions">
+            <button class="btn" onclick="fetchEndpoint('/health')">Check Health</button>
+            <button class="btn" onclick="fetchEndpoint('/')">Get Info</button>
+            <button class="btn" onclick="fetchEndpoint('/api/products')">Load Products</button>
+            <button class="btn" onclick="fetchEndpoint('/api/orders')">Load Orders</button>
+            <button class="btn" onclick="fetchEndpoint('/api/users')">Load Users</button>
+        </div>
+
+        <div class="cards">
+            <div class="card" id="products-card">
+                <h3><span class="icon">📦</span> Products</h3>
+                <table>
+                    <thead><tr><th>ID</th><th>Name</th><th>Price</th><th>Category</th></tr></thead>
+                    <tbody id="products-table"><tr><td colspan="4" style="color:#606080">Click "Load Products" to fetch data</td></tr></tbody>
+                </table>
+            </div>
+
+            <div class="card" id="orders-card">
+                <h3><span class="icon">🛒</span> Orders</h3>
+                <table>
+                    <thead><tr><th>ID</th><th>Product</th><th>Qty</th><th>Status</th></tr></thead>
+                    <tbody id="orders-table"><tr><td colspan="4" style="color:#606080">Click "Load Orders" to fetch data</td></tr></tbody>
+                </table>
+            </div>
+
+            <div class="card" id="users-card">
+                <h3><span class="icon">👤</span> Users</h3>
+                <table>
+                    <thead><tr><th>ID</th><th>Name</th><th>Role</th></tr></thead>
+                    <tbody id="users-table"><tr><td colspan="3" style="color:#606080">Click "Load Users" to fetch data</td></tr></tbody>
+                </table>
+            </div>
+        </div>
+
+        <div class="response-box" id="response-box">// API responses will appear here...</div>
+    </div>
+
+    <footer class="footer">
+        SLIIT - SE4010 Current Trends in Software Engineering | Azure Microservices Deployment Lab | 2026 Semester 1
+    </footer>
+
+    <script>
+        let API_BASE_URL = localStorage.getItem("gateway_url") || "";
+
+        if (API_BASE_URL) {
+            document.getElementById("api-url-input").value = API_BASE_URL;
+            checkGatewayHealth();
+        }
+
+        function saveApiUrl() {
+            const input = document.getElementById("api-url-input").value.trim();
+            if (!input) return;
+            API_BASE_URL = input.replace(/\/+$/, "");
+            localStorage.setItem("gateway_url", API_BASE_URL);
+            checkGatewayHealth();
+        }
+
+        async function checkGatewayHealth() {
+            if (!API_BASE_URL) return;
+
+            try {
+                const res = await fetch(API_BASE_URL + "/health");
+                const data = await res.json();
+
+                if (data.status === "ok") {
+                    setStatus("gateway-status", "online", "Online - Healthy");
+                    setStatus("api-status", "online", "Connected");
+                } else {
+                    setStatus("gateway-status", "offline", "Unhealthy");
+                    setStatus("api-status", "offline", "Error");
+                }
+            } catch {
+                setStatus("gateway-status", "offline", "Unreachable");
+                setStatus("api-status", "offline", "Disconnected");
+            }
+        }
+
+        function setStatus(elementId, status, text) {
+            const el = document.getElementById(elementId);
+            el.className = "status-item " + status;
+            const textEl = el.querySelector("p");
+            if (textEl && textEl.id) {
+                textEl.textContent = text;
+            }
+        }
+
+        async function fetchEndpoint(path) {
+            const box = document.getElementById("response-box");
+            if (!API_BASE_URL) {
+                box.textContent = "⚠️ Please set the Gateway URL first.";
+                return;
+            }
+
+            box.textContent = "Fetching " + path + "...";
+            const url = API_BASE_URL + path;
+
+            try {
+                const res = await fetch(url);
+                const data = await res.json();
+                box.textContent = "GET " + path + " → " + res.status + "\n\n" + JSON.stringify(data, null, 2);
+
+                if (path === "/api/products") renderProducts(data);
+                if (path === "/api/orders") renderOrders(data);
+                if (path === "/api/users") renderUsers(data);
+            } catch (err) {
+                box.textContent = "❌ Error fetching " + path + ":\n" + err.message;
+            }
+        }
+
+        function renderProducts(items) {
+            const tbody = document.getElementById("products-table");
+            tbody.innerHTML = items.map(function(p) {
+                return "<tr><td>" + p.id + "</td><td>" + escapeHtml(p.name) + "</td><td>$" + p.price.toFixed(2) + "</td><td>" + escapeHtml(p.category) + "</td></tr>";
+            }).join("");
+        }
+
+        function renderOrders(items) {
+            const tbody = document.getElementById("orders-table");
+            tbody.innerHTML = items.map(function(o) {
+                return "<tr><td>" + o.id + "</td><td>" + escapeHtml(o.product) + "</td><td>" + o.quantity + '</td><td><span class="tag ' + escapeHtml(o.status) + '">' + escapeHtml(o.status) + "</span></td></tr>";
+            }).join("");
+        }
+
+        function renderUsers(items) {
+            const tbody = document.getElementById("users-table");
+            tbody.innerHTML = items.map(function(u) {
+                return "<tr><td>" + u.id + "</td><td>" + escapeHtml(u.name) + '</td><td><span class="tag ' + escapeHtml(u.role) + '">' + escapeHtml(u.role) + "</span></td></tr>";
+            }).join("");
+        }
+
+        function escapeHtml(text) {
+            var div = document.createElement("div");
+            div.appendChild(document.createTextNode(String(text)));
+            return div.innerHTML;
+        }
+    </script>
+</body>
+</html>
